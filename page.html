@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en" class="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCA Department - University Name</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        // On page load or when changing themes, best to add inline in `head` to avoid FOUC
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <!-- External CSS styles are placed in the <style> tag for this self-contained example -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            background-color: #f3f4f6; /* Light theme background */
+            color: #374151;
+            transition: background-color 0.3s, color 0.3s;
+            overflow-x: hidden;
+        }
+
+        .dark body {
+            background-color: #111827; /* Dark theme background */
+            color: #d1d5db;
+        }
+        
+        /* Parallax Background */
+        .background-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background-image: url('https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1974&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+        .background-container::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1;
+        }
+        .dark .background-container::after {
+            background-color: rgba(0, 0, 0, 0.7);
+        }
+
+
+        /* Navigation styling */
+        .nav-link {
+            padding: 0.75rem 1.25rem;
+            margin: 0 0.25rem;
+            border-radius: 0.375rem;
+            transition: background-color 0.3s, color 0.3s, transform 0.2s;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(79, 70, 229, 0.7);
+            color: white;
+            transform: translateY(-2px);
+        }
+        .nav-link.active {
+             background-color: #4338CA;
+        }
+
+        /* Content Card Styling */
+        .content-card {
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #1f2937;
+            border-radius: 1rem;
+            padding: 2.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            animation: fadeIn 0.6s ease-in-out;
+        }
+        .dark .content-card {
+            background-color: rgba(31, 41, 55, 0.75);
+            color: #d1d5db;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Scroll-triggered animation styles */
+        .animate-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .animate-on-scroll.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Text animation */
+        .animated-heading span {
+            display: inline-block;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: letter-reveal 0.5s forwards;
+        }
+
+        @keyframes letter-reveal {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Footer styling */
+        footer {
+            background-color: rgba(17, 24, 39, 0.8);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: auto;
+        }
+        
+        /* Mobile menu transition */
+        #mobile-menu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+        }
+        #mobile-menu.open {
+            max-height: 500px; /* Adjust as needed */
+        }
+
+        /* 3D Tilt Effect */
+        .tilt-card {
+            transition: transform 0.1s ease-out;
+            transform-style: preserve-3d;
+        }
+        
+    </style>
+</head>
+<body>
+    <div class="background-container" id="background-parallax"></div>
+    <!-- Header and Navigation -->
+    <header class="bg-black/10 backdrop-blur-lg sticky top-0 z-50 shadow-md">
+        <nav class="container mx-auto px-4 sm:px-6 py-4 flex justify-between items-center">
+            <div>
+                <a href="#" class="text-white text-2xl font-bold tracking-wider" onclick="navigate('home')">MCA Dept.</a>
+            </div>
+            <div class="flex items-center">
+                 <!-- Desktop Menu -->
+                <div class="hidden md:flex items-center space-x-1">
+                    <a href="#" class="nav-link active" id="nav-home" onclick="navigate('home')">Home</a>
+                    <a href="#" class="nav-link" id="nav-about" onclick="navigate('about')">About</a>
+                    <a href="#" class="nav-link" id="nav-faculty" onclick="navigate('faculty')">Faculty</a>
+                    <a href="#" class="nav-link" id="nav-students" onclick="navigate('students')">Students</a>
+                    <a href="#" class="nav-link" id="nav-contact" onclick="navigate('contact')">Contact</a>
+                </div>
+                <!-- Theme Toggle -->
+                <button id="theme-toggle" type="button" class="text-gray-200 hover:text-white focus:outline-none rounded-lg text-sm p-2.5 ml-4">
+                    <svg id="theme-toggle-dark-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"></path></svg>
+                    <svg id="theme-toggle-light-icon" class="hidden w-5 h-5" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm-.707 10.607a1 1 0 011.414 0l.707-.707a1 1 0 111.414 1.414l-.707.707a1 1 0 01-1.414 0zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z" fill-rule="evenodd" clip-rule="evenodd"></path></svg>
+                </button>
+                 <!-- Mobile Menu Button -->
+                <div class="md:hidden ml-2">
+                    <button id="mobile-menu-button" class="text-white focus:outline-none">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#" class="block nav-link text-center" onclick="navigate('home')">Home</a>
+                <a href="#" class="block nav-link text-center" onclick="navigate('about')">About</a>
+                <a href="#" class="block nav-link text-center" onclick="navigate('faculty')">Faculty</a>
+                <a href="#" class="block nav-link text-center" onclick="navigate('students')">Students</a>
+                <a href="#" class="block nav-link text-center" onclick="navigate('contact')">Contact</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="main-content" class="container mx-auto p-4 md:p-8 flex-grow">
+        <!-- Content will be loaded here by JavaScript -->
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>&copy; 2025 Sanjivani University, Department of MCA. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // --- CONTENT FOR EACH PAGE ---
+        const pages = {
+            home: `
+                <div class="content-card text-center">
+                    <h1 class="animated-heading text-4xl md:text-5xl font-bold mb-4">Welcome to the Department of MCA</h1>
+                    <p class="text-lg text-gray-600 dark:text-gray-300 mb-8 max-w-3xl mx-auto animate-on-scroll" style="transition-delay: 0.2s;">
+                        Your gateway to excellence in Computer Applications. We are dedicated to nurturing the next generation of IT professionals and innovators.
+                    </p>
+                    <div class="animate-on-scroll" style="transition-delay: 0.4s;">
+                         <a href="#" onclick="navigate('about')" class="relative inline-block px-8 py-3 rounded-full font-semibold text-lg bg-indigo-600 text-white overflow-hidden transition-all duration-300 transform hover:scale-105 hover:shadow-lg">
+                            <span class="relative z-10">Learn More About Us</span>
+                         </a>
+                    </div>
+                </div>
+            `,
+            about: `
+                <div class="content-card">
+                    <h2 class="animated-heading text-3xl font-bold mb-4">About Our Department</h2>
+                    <p class="text-gray-700 dark:text-gray-300 mb-6 animate-on-scroll" style="transition-delay: 0.2s;">
+                        Established in 2025, the Department of Master of Computer Applications (MCA) has been at the forefront of imparting high-quality technical education.
+                    </p>
+                    <div class="grid md:grid-cols-2 gap-8 mt-6">
+                        <div class="bg-gray-50 dark:bg-gray-800/50 p-6 rounded-lg animate-on-scroll tilt-card" style="transition-delay: 0.4s;">
+                            <h3 class="text-xl font-semibold text-indigo-600 dark:text-indigo-400 mb-2">Our Vision</h3>
+                                .</p>
+                            <p class="text-gray-600 dark:text-gray-300">  producing globally competent professionals with ethical values,To emerge as a globally recognised university for excellence in Education, Research, Innovation and Entrepreneurship in order to produce effective leaders for serving the society</p>
+                        </div>
+                        <div class="bg-gray-50 dark:bg-gray-800/50 p-6 rounded-lg animate-on-scroll tilt-card" style="transition-delay: 0.6s;">
+                            <h3 class="text-xl font-semibold text-indigo-600 dark:text-indigo-400 mb-2">Our Mission</h3>
+                            <p class="text-gray-600 dark:text-gray-300"> 1.Providing state of the art infrastructure, industry centric curriculum and education focusing on ethics and critical thinking
+2.Promoting an innovative and research oriented environment for fostering effective problem solving and entrepreneurial development
+3.Collaborating with National and International Industries and Higher Education Institutions for academics and research
+4.Creating a conducive environment for a vibrant, happy and responsible society by contributing to Institutional Social Responsibility (ISR) initiatives.</p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            faculty: `
+                <div class="content-card">
+                    <h2 class="animated-heading text-3xl font-bold mb-8 text-center">Our Esteemed Faculty</h2>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <!-- Faculty Member 1 -->
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg text-center transition-all duration-300 hover:shadow-xl animate-on-scroll tilt-card" style="transition-delay: 0.2s;">
+                            <img src="profile.jpg" alt="Faculty Member" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-indigo-200 dark:border-indigo-400">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white">Prof.Yogesh Mode</h3>
+                            <p class="text-indigo-500 dark:text-indigo-400 font-semibold">Head of Department</p>
+                            <p class="text-gray-600 dark:text-gray-400">Agile Methodology</p>
+                        </div>
+                        <!-- Faculty Member 2 -->
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg text-center transition-all duration-300 hover:shadow-xl animate-on-scroll tilt-card" style="transition-delay: 0.4s;">
+                            <img src="profile.jpg" alt="Faculty Member" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-indigo-200 dark:border-indigo-400">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white">Prof.Vikas Kumar</h3>
+                            <p class="text-indigo-500 dark:text-indigo-400 font-semibold">Associate Professor</p>
+                            <p class="text-gray-600 dark:text-gray-400">ML with paython</p>
+                        </div>
+                        <!-- Faculty Member 3 -->
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg text-center transition-all duration-300 hover:shadow-xl animate-on-scroll tilt-card" style="transition-delay: 0.6s;">
+                            <img src="profile.jpg" alt="Faculty Member" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-indigo-200 dark:border-indigo-400">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white">Prof. Sasank Nath</h3>
+                            <p class="text-indigo-500 dark:text-indigo-400 font-semibold">Assistant Professor</p>
+                            <p class="text-gray-600 dark:text-gray-400">Web Technologies</p>
+                        </div>
+                        <!-- Faculty Member 4-->
+                        <div class="bg-white dark:bg-gray-800 p-6 rounded-lg text-center transition-all duration-300 hover:shadow-xl animate-on-scroll tilt-card" style="transition-delay: 0.6s;">
+                            <img src="profile.jpg" alt="Faculty Member" class="w-32 h-32 rounded-full mx-auto mb-4 border-4 border-indigo-200 dark:border-indigo-400">
+                            <h3 class="text-xl font-bold text-gray-800 dark:text-white">Prof. Raghavendra Singh</h3>
+                            <p class="text-indigo-500 dark:text-indigo-400 font-semibold">Assistant Professor</p>
+                            <p class="text-gray-600 dark:text-gray-400">Advance Data structure & Algorithms</p>
+                        </div>
+                    </div>
+                </div>
+            `,
+            students: `
+                <div class="content-card">
+                    <h2 class="animated-heading text-3xl font-bold mb-4">Student Life & Achievements</h2>
+                    <p class="text-gray-700 dark:text-gray-300 mb-6 animate-on-scroll" style="transition-delay: 0.2s;">
+                         <p>"Welcome to the Department of Master of Computer Applications! As the inaugural batch of our MCA program, you are not just students; you are pioneers. You hold the unique opportunity to shape the culture, build the traditions, and set the standard for all future generations of tech leaders who will follow in your footsteps</p>
+
+                        Our students are our pride. They actively participate in various technical and cultural events, winning accolades and bringing laurels to the department.
+                    </p>
+                    <div class="bg-gray-50 dark:bg-gray-800/50 p-6 rounded-lg animate-on-scroll" style="transition-delay: 0.4s;">
+                        <h3 class="text-2xl font-semibold text-indigo-600 dark:text-indigo-400 mb-4">Recent Achievements</h3>
+                        <ul class="list-disc list-inside space-y-3 text-gray-600 dark:text-gray-300">
+                            <li>Participate In National Level Hackathon 'STATATHONE HACKTHONE 2025'.</li>
+                            <li>Published 5 research papers in international journals this year.</li>
+                            <li>Winners of the Inter-University 'Tech Fest' programming contest.</li>
+                           
+                        </ul>
+                    </div>
+                </div>
+            `,
+            contact: `
+                <div class="content-card">
+                    <h2 class="animated-heading text-3xl font-bold mb-6 text-center">Get In Touch</h2>
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="animate-on-scroll space-y-6" style="transition-delay: 0.2s;">
+                            <!-- University Image -->
+                            <div class="rounded-lg overflow-hidden shadow-lg">
+                                <img src="sanjivani image.webp" alt="Sanjivani University Campus" class="w-full h-48 object-cover">
+                            </div>
+                            <!-- Contact Details -->
+                            <div>
+                                <h3 class="text-xl font-semibold mb-2">Our Location</h3>
+                                <p class="text-gray-600 dark:text-gray-300 mb-2"><strong>Address:</strong> Sanjivani College of Engineering, Sahajanandnagar, P.O. Shingnapur, Kopargaon, Maharashtra 423603</p>
+                                <p class="text-gray-600 dark:text-gray-300 mb-2"><strong>Email:</strong> <a href="mailto:mca.hod@sanjivani.org.in" class="text-indigo-500 hover:underline">mca.hod@sanjivani.org.in</a></p>
+                            </div>
+                             <!-- Google Map Embed -->
+                             <div class="h-80 w-full rounded-lg overflow-hidden border-2 border-gray-200 dark:border-gray-600">
+                                <iframe 
+                                    src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3756.773539896259!2d74.4789643153443!3d19.67954993806207!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bdcbb77c2f87b8b%3A0x4855a909699d75b8!2sSanjivani%20College%20of%20Engineering%2C%20Kopargaon!5e0!3m2!1sen!2sin!4v1698141234567!5m2!1sen!2sin" 
+                                    width="100%" 
+                                    height="100%" 
+                                    style="border:0;" 
+                                    allowfullscreen="" 
+                                    loading="lazy" 
+                                    referrerpolicy="no-referrer-when-downgrade">
+                                </iframe>
+                            </div>
+                        </div>
+                        <form action="#" method="POST" class="animate-on-scroll" style="transition-delay: 0.4s;">
+                            <h3 class="text-xl font-semibold mb-2">Send us a Message</h3>
+                            <div class="mb-4">
+                                <label for="name" class="block text-gray-600 dark:text-gray-400 mb-1">Name</label>
+                                <input type="text" id="name" name="name" class="w-full px-4 py-2 border bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                            </div>
+                            <div class="mb-4">
+                                <label for="email" class="block text-gray-600 dark:text-gray-400 mb-1">Email</label>
+                                <input type="email" id="email" name="email" class="w-full px-4 py-2 border bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                            </div>
+                            <div class="mb-4">
+                                <label for="message" class="block text-gray-600 dark:text-gray-400 mb-1">Message</label>
+                                <textarea id="message" name="message" rows="4" class="w-full px-4 py-2 border bg-gray-50 dark:bg-gray-700 border-gray-300 dark:border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400"></textarea>
+                            </div>
+                            <button type="submit" class="w-full bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 transition-colors">
+                                Submit
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            `
+        };
+
+        const mainContent = document.getElementById('main-content');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const mobileNavLinks = document.querySelectorAll('#mobile-menu .nav-link');
+
+        // --- LETTER-BY-LETTER TEXT ANIMATION ---
+        function setupTextAnimations() {
+            document.querySelectorAll('.animated-heading').forEach(heading => {
+                const text = heading.textContent;
+                heading.innerHTML = '';
+                text.split('').forEach((char, index) => {
+                    const span = document.createElement('span');
+                    span.textContent = char;
+                    if(char === ' ') span.style.margin = '0 0.25em';
+                    span.style.animationDelay = `${index * 0.03}s`;
+                    heading.appendChild(span);
+                });
+            });
+        }
+
+        // --- SCROLL ANIMATION LOGIC ---
+        function setupScrollAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+        }
+        
+        // --- 3D TILT EFFECT FOR CARDS ---
+        function setupTiltEffect() {
+            const tiltCards = document.querySelectorAll('.tilt-card');
+            tiltCards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const { width, height } = rect;
+                    const rotateX = (y / height - 0.5) * -15; // Max rotation 7.5deg
+                    const rotateY = (x / width - 0.5) * 15;  // Max rotation 7.5deg
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0)';
+                });
+            });
+        }
+
+        // --- NAVIGATION LOGIC ---
+        function navigate(page) {
+            mainContent.innerHTML = pages[page];
+            setupScrollAnimations();
+            setupTextAnimations();
+            setupTiltEffect();
+
+            const allLinks = [...navLinks, ...mobileNavLinks];
+            allLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.id === `nav-${page}` || link.textContent.toLowerCase() === page) {
+                    link.classList.add('active');
+                }
+            });
+            
+            const mobileMenu = document.getElementById('mobile-menu');
+            if(mobileMenu.classList.contains('open')) {
+                mobileMenu.classList.remove('open');
+            }
+        }
+
+        // --- MOBILE MENU TOGGLE ---
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuButton.addEventListener('click', (e) => {
+            e.stopPropagation();
+            mobileMenu.classList.toggle('open');
+        });
+
+        // --- THEME TOGGLE ---
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+        const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            themeToggleLightIcon.classList.remove('hidden');
+        } else {
+            themeToggleDarkIcon.classList.remove('hidden');
+        }
+
+        themeToggleBtn.addEventListener('click', function() {
+            themeToggleDarkIcon.classList.toggle('hidden');
+            themeToggleLightIcon.classList.toggle('hidden');
+            if (localStorage.getItem('color-theme')) {
+                if (localStorage.getItem('color-theme') === 'light') {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('color-theme', 'dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('color-theme', 'light');
+                }
+            } else {
+                if (document.documentElement.classList.contains('dark')) {
+                    document.documentElement.classList.remove('dark');
+                    localStorage.setItem('color-theme', 'light');
+                } else {
+                    document.documentElement.classList.add('dark');
+                    localStorage.setItem('color-theme', 'dark');
+                }
+            }
+        });
+
+        // --- PARALLAX BACKGROUND ---
+        const parallaxBg = document.getElementById('background-parallax');
+        window.addEventListener('scroll', () => {
+            const offset = window.pageYOffset;
+            parallaxBg.style.transform = `translateY(${offset * 0.3}px)`;
+        });
+        
+        // --- INITIAL PAGE LOAD ---
+        window.onload = () => {
+            navigate('home');
+        };
+    </script>
+</body>
+</html>
